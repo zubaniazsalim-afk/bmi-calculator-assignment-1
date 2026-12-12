@@ -1,74 +1,74 @@
 # Assignment 1 · BMI Calculator
 
-Учебное веб-приложение на Node.js и Express. Оно принимает вес в килограммах и рост в метрах, вычисляет индекс массы тела (BMI) и показывает его категорию.
+A web application built with Node.js and Express for Assignment 1. It takes weight in kilograms and height in meters, calculates the body mass index (BMI), and displays its category.
 
-## Запуск
+## Getting started
 
-Нужны Node.js 22 или новее и npm. Открой терминал в папке с файлом `package.json`.
+You need Node.js 22 or later and npm. Open a terminal in the directory containing `package.json`.
 
 ```powershell
 npm ci
 npm start
 ```
 
-Открой [http://localhost:3000](http://localhost:3000). Для первой проверки введи вес **70** и рост **1.75**. Страница покажет **22.86 kg/m²** и **Normal weight**.
+Open [http://localhost:3000](http://localhost:3000). To try the calculator, enter **70** for weight and **1.75** for height. The page should display **22.86 kg/m²** and **Normal weight**.
 
-Чтобы остановить сервер, нажми `Ctrl+C`. Тесты сами запускают отдельный сервер на свободном порту, поэтому их можно запустить командой `npm test`.
+Press `Ctrl+C` in the terminal to stop the server. Run `npm test` to run the automated tests. The tests start their own server on an available port.
 
-## Где что лежит
+## Project structure
 
-| Файл | Что в нём |
+| File | Purpose |
 | --- | --- |
-| `package.json` и `package-lock.json` | Команды запуска и тестирования, зависимости и их зафиксированные версии |
-| `server.js` | Запуск приложения на порту 3000 |
-| `app.js` | Два маршрута и обработка данных, пришедших из формы |
-| `bmi.js` | Проверка чисел, формула BMI и выбор категории |
-| `views/index.ejs` | Шаблон HTML для формы, результата и ошибок |
-| `public/styles.css` | Сетка для разных экранов, оформление полей и цвета категорий |
-| `test/` | Тесты вычислений и HTTP-ответов |
+| `package.json` and `package-lock.json` | Start and test commands, dependencies, and locked dependency versions |
+| `server.js` | Starts the application on port 3000 |
+| `app.js` | Defines both routes and handles the values submitted through the form |
+| `bmi.js` | Validates numeric input, calculates BMI, and selects the category |
+| `views/index.ejs` | HTML template for the form, results, and validation messages |
+| `public/styles.css` | Responsive layout, field styles, and category colors |
+| `test/` | Tests for calculations and HTTP responses |
 
-## Как запрос проходит через приложение
+## How a request flows through the application
 
-1. **Запуск.** `server.js` вызывает `app.listen(3000)`. После этого Node.js принимает HTTP-запросы на порту 3000.
-2. **Открытие формы.** Браузер посылает `GET /`. Express передаёт запрос обработчику из `app.js`. Обработчик вызывает `res.render`, и EJS превращает шаблон в готовый HTML. Таблицу стилей браузер запрашивает отдельно по пути `/styles.css`.
-3. **Отправка полей.** В форме у кнопки указан тип `submit`. При нажатии браузер отправляет поля `weight` и `height` в теле запроса `POST /calculate-bmi`. Имена полей берутся из атрибутов `name` у элементов `input`.
-4. **Чтение и проверка.** `express.urlencoded()` разбирает тело запроса и делает поля доступными в `req.body`. Сами значения приходят как строки. `parsePositiveNumber` проверяет запись числа, преобразует строку через `Number()` и принимает только конечные числа больше нуля. При ошибке сервер возвращает ту же форму с подсказкой у поля и статусом HTTP 400.
-5. **Расчёт.** `calculateBmi` делит вес на квадрат роста. В JavaScript запись `weight / height / height` даёт ту же формулу. Например, `70 / 1.75 / 1.75 ≈ 22.8571`. Функция сравнивает полученный BMI с верхними границами категорий. Обычно на странице видны два знака после точки. Больше знаков выводится, если округление показало бы ноль или значение из соседней категории.
-6. **Ответ.** Express возвращает HTML со статусом 200. EJS вставляет число, название категории и её CSS-класс, например `normal`. CSS окрашивает блок результата под формой. В полях остаются введённые данные, и можно сразу выполнить новый расчёт.
+1. **Start the server.** `server.js` calls `app.listen(3000)`. Node.js starts accepting HTTP requests on port 3000.
+2. **Open the form.** The browser sends `GET /`. Express passes the request to the handler in `app.js`. The handler calls `res.render`, and EJS turns the template into HTML. The browser requests the stylesheet separately at `/styles.css`.
+3. **Submit the form.** Clicking the button with type `submit` sends the `weight` and `height` fields in the body of a `POST /calculate-bmi` request. The field names come from the `name` attributes on the inputs.
+4. **Read and validate the values.** `express.urlencoded()` parses the request body and exposes the fields through `req.body`. Form values arrive as strings. `parsePositiveNumber` checks the format, converts the string using `Number()`, and accepts only finite numbers greater than zero. For invalid input, the server returns the form with a message next to the field and HTTP status 400.
+5. **Calculate BMI.** `calculateBmi` divides weight by height squared. In JavaScript, `weight / height / height` gives the same result. For example, `70 / 1.75 / 1.75 ≈ 22.8571`. The function checks each category's upper limit to select the category. The page usually displays two decimal places. It shows more digits if rounding would display zero or move the shown value into the next category.
+6. **Return the result.** Express sends HTML with HTTP status 200. EJS inserts the BMI value, the category name, and its CSS class, such as `normal`. CSS colors the result panel below the form. The input fields retain their values so the user can run another calculation.
 
-### Границы категорий
+### BMI category thresholds
 
-| Результат | Условие | Цвет |
+| Category | BMI range | Color |
 | --- | --- | --- |
-| Underweight | BMI < 18.5 | Голубой |
-| Normal weight | 18.5 ≤ BMI < 25 | Зелёный |
-| Overweight | 25 ≤ BMI < 30 | Жёлтый |
-| Obese | BMI ≥ 30 | Красный |
+| Underweight | BMI < 18.5 | Blue |
+| Normal weight | 18.5 ≤ BMI < 25 | Green |
+| Overweight | 25 ≤ BMI < 30 | Yellow |
+| Obese | BMI ≥ 30 | Red |
 
-В PDF верхние границы записаны как `< 24.9` и `< 29.9`. Это оставляет пропуски от 24.9 до 25 и от 29.9 до 30. Здесь использованы непрерывные диапазоны, чтобы каждое допустимое значение попадало в одну категорию. [Диапазоны CDC](https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html)
+The assignment PDF lists the upper limits as `< 24.9` and `< 29.9`, leaving gaps from 24.9 to below 25 and from 29.9 to below 30. The calculator uses continuous ranges so every valid BMI belongs to exactly one category. [CDC adult BMI categories](https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html)
 
-## Подготовка к защите
+## Preparing for the assignment defense
 
-1. Открой форму и посчитай BMI для примера с 70 кг и 1.75 м. Покажи число и категорию, затем повтори расчёт с 95 кг при том же росте. Результат будет **31.02**, категория **Obese**.
-2. Введи `0` в поле роста и нажми **Calculate BMI**. Покажи сообщение об ошибке и объясни, что сервер проверяет форму до вычисления.
-3. Открой `app.js` и покажи строку с `app.get` и строку с `app.post`. Затем открой `bmi.js` и объясни, как выбирается категория при BMI ровно 25.
+1. Open the form and calculate BMI for 70 kg and 1.75 m. Show the value and category, then repeat the calculation with 95 kg at the same height. The result should be **31.02**, in the **Obese** category.
+2. Enter `0` in the height field and click **Calculate BMI**. Show the error message and explain that the server validates the inputs before calculating BMI.
+3. Open `app.js` and show the `app.get` and `app.post` routes. Open `bmi.js` and explain how the function selects the category when BMI is exactly 25.
 
-| Вопрос | Ответ своими словами |
+| Question | Answer in plain language |
 | --- | --- |
-| Чем Node.js отличается от Express? | Node.js запускает JavaScript на сервере. Express работает поверх Node.js и помогает связать запросы с обработчиками. |
-| Что такое маршрут? | Это правило, которое связывает HTTP-метод и адрес с функцией. У `GET /` и `POST /calculate-bmi` разные функции. |
-| Зачем два HTTP-метода? | `GET` запрашивает форму. `POST` передаёт значения для обработки в теле запроса. |
-| Что такое middleware? | Это функция, которую Express выполняет при обработке запроса. Например, `express.urlencoded()` подготавливает `req.body` до вызова функции расчёта. |
-| Зачем серверная проверка, если есть `required`? | `required` помогает пользователю в браузере. Клиент может отправить запрос напрямую, поэтому сервер проверяет каждое полученное значение. |
-| Почему расчёт вынесен в `bmi.js`? | Формуле нужны только два числа. Её можно проверить без браузера и HTTP-запроса. |
-| Что означает HTTP 400? | Сервер получил запрос, но значения полей не подходят для расчёта. |
-| Зачем нужен `package-lock.json`? | Он фиксирует дерево версий зависимостей. Команда `npm ci` устанавливает их по этому файлу. |
+| How do Node.js and Express differ? | Node.js runs JavaScript on the server. Express runs on top of Node.js and connects requests to their handlers. |
+| What is a route? | A route connects an HTTP method and path to a function. `GET /` and `POST /calculate-bmi` have separate handlers. |
+| Why use two HTTP methods? | `GET` requests the form. `POST` sends the values in the request body for the server to process. |
+| What is middleware? | Middleware is a function that Express runs while handling a request. For example, `express.urlencoded()` prepares `req.body` before the calculation handler runs. |
+| Why validate on the server if the form uses `required`? | `required` helps users fill in the browser form. A client can send a request directly, so the server checks every value it receives. |
+| Why is the calculation in `bmi.js`? | The formula only needs two numbers. Keeping it in a separate module makes it possible to test without a browser or HTTP request. |
+| What does HTTP 400 mean here? | The server received the request, but the field values are invalid for the calculation. |
+| Why include `package-lock.json`? | It locks the dependency tree to specific versions. `npm ci` installs dependencies using that file. |
 
-### Проверка критериев
+### Grading criteria
 
-| Критерий | Что показать |
+| Criterion | What to demonstrate |
 | --- | --- |
-| Functionality and Implementation · 30% | Форма, правильный результат, все категории, сообщения об ошибках и `npm test` |
-| Code Structure and Organization · 10% | Маршруты в `app.js` и функция расчёта в `bmi.js` |
-| Styling and User Interface · 10% | Цвет категории, подписи единиц, расположение блоков на узком экране |
-| Defense · 50% | Показать работу приложения и своими словами объяснить путь запроса от формы до ответа |
+| Functionality and Implementation (30%) | The form, correct results, all four categories, error messages, and `npm test` |
+| Code Structure and Organization (10%) | The routes in `app.js` and the calculation function in `bmi.js` |
+| Styling and User Interface (10%) | Category colors, unit labels, and the layout on a narrow screen |
+| Defense (50%) | A working demonstration and an explanation of the request flow from form submission to response |
