@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BMI Calculator</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="calculator">
+    <header class="intro">
+      <h1>BMI Calculator</h1>
+      <p>Enter your weight and height to calculate your body mass index.</p>
+    </header>
+
+    <div class="layout">
+      <section class="card measurements" aria-labelledby="measurements-title">
+        <h2 id="measurements-title">Your measurements</h2>
+        <form action="/calculate-bmi" method="post">
+          <div class="fields">
+            <div class="field">
+              <label for="weight">Weight <span>kg</span></label>
+              <input id="weight" name="weight" type="number" inputmode="decimal" step="any"
+                required placeholder="e.g. 70" value="<%= values.weight ?? '' %>"
+                <% if (errors.weight) { %>aria-invalid="true" aria-describedby="weight-error"<% } %>>
+              <% if (errors.weight) { %>
+                <p class="error" id="weight-error"><%= errors.weight %></p>
+              <% } %>
+            </div>
+
+            <div class="field">
+              <label for="height">Height <span>m</span></label>
+              <input id="height" name="height" type="number" inputmode="decimal" step="any"
+                required placeholder="e.g. 1.75" value="<%= values.height ?? '' %>"
+                <% if (errors.height) { %>aria-invalid="true" aria-describedby="height-error"<% } %>>
+              <% if (errors.height) { %>
+                <p class="error" id="height-error"><%= errors.height %></p>
+              <% } %>
+            </div>
+          </div>
+
+          <% if (errors.calculation) { %>
+            <p class="error"><%= errors.calculation %></p>
+          <% } %>
+
+          <button type="submit">Calculate BMI</button>
+        </form>
+
+        <% if (result) { %>
+          <section class="result <%= result.category.id %>" aria-labelledby="result-title">
+            <h3 id="result-title">Your BMI</h3>
+            <div class="result-detail">
+              <p><strong class="score"><%= result.value %></strong> <span class="unit">kg/m²</span></p>
+              <p class="category-tag"><%= result.category.label %></p>
+            </div>
+          </section>
+        <% } %>
+      </section>
+
+      <aside class="card reference" aria-labelledby="categories-title">
+        <h2 id="categories-title">BMI categories</h2>
+        <dl class="categories">
+          <% for (const category of categories) { %>
+            <div class="category-row <%= category.id %>">
+              <dt><%= category.label %></dt>
+              <dd><%= category.range %></dd>
+            </div>
+          <% } %>
+        </dl>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
